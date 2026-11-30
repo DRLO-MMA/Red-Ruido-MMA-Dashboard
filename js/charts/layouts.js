@@ -9,33 +9,53 @@ import { state } from '../state.js';
 /**
  * Build layout for hourly profile charts (both station and region views)
  *
+ * @param {Array<string>} hours - Category order for X axis (default: 00:00-23:00)
+ * @param {boolean} pointCenter - True to use numeric axis with centered points (region view)
  * @returns {Object} Plotly layout object
  */
-export function buildHourlyLayout() {
+export function buildHourlyLayout(hours = ALL_HOURS, pointCenter = false) {
+  const pos = h => pointCenter ? hours.lastIndexOf(h) : h;
+
+  const xaxis = pointCenter
+    ? {
+        title: 'Hora del día',
+        type: 'linear',
+        tickmode: 'array',
+        tickvals: hours.map((_, i) => i),
+        ticktext: hours,
+        range: [0, hours.length - 1],
+        tickangle: 25,
+        tickfont: { size: 9 },
+        gridcolor: '#f1f5f9',
+        showline: true,
+        linecolor: '#e2e8f0'
+      }
+    : {
+        title: 'Hora del día',
+        categoryorder: 'array',
+        categoryarray: hours,
+        tickangle: 25,
+        tickfont: { size: 9 },
+        gridcolor: '#f1f5f9',
+        showline: true,
+        linecolor: '#e2e8f0'
+      };
+
   return {
     margin: { t: 20, r: 20, l: 50, b: 60 },
     autosize: true,
-    shapes: [
-      { type: 'rect', x0: '00:00', x1: '07:00', y0: 0, y1: 1, yref: 'paper', fillcolor: 'rgba(30,58,138,0.04)', line: { width: 0 } },
-      { type: 'rect', x0: '07:00', x1: '21:00', y0: 0, y1: 1, yref: 'paper', fillcolor: 'rgba(251,191,36,0.05)', line: { width: 0 } },
-      { type: 'rect', x0: '21:00', x1: '22:00', y0: 0, y1: 1, yref: 'paper', fillcolor: 'rgba(255,215,0,0.2)', line: { width: 0 } },
-      { type: 'rect', x0: '22:00', x1: '23:00', y0: 0, y1: 1, yref: 'paper', fillcolor: 'rgba(30,58,138,0.04)', line: { width: 0 } }
-    ],
+     shapes: [
+       { type: 'rect', x0: pos(0), x1: pos('07:00'), y0: 0, y1: 1, yref: 'paper', fillcolor: 'rgba(30,58,138,0.04)', line: { width: 0 } },
+       { type: 'rect', x0: pos('07:00'), x1: pos('21:00'), y0: 0, y1: 1, yref: 'paper', fillcolor: 'rgba(251,191,36,0.05)', line: { width: 0 } },
+       { type: 'rect', x0: pos('21:00'), x1: pos('23:00'), y0: 0, y1: 1, yref: 'paper', fillcolor: 'rgba(255,215,0,0.2)', line: { width: 0 } },
+       { type: 'rect', x0: pos(ALL_HOURS[23]), x1: pos(hours[hours.length - 1]), y0: 0, y1: 1, yref: 'paper', fillcolor: 'rgba(30,58,138,0.04)', line: { width: 0 } }
+     ],
     annotations: [
-      { x: '03:00', y: 1, yref: 'paper', text: '🌙 Noche', showarrow: false, font: { size: 9, color: '#94a3b8' }, xanchor: 'center', yanchor: 'bottom' },
-      { x: '12:00', y: 1, yref: 'paper', text: '☀️ Día', showarrow: false, font: { size: 9, color: '#94a3b8' }, xanchor: 'center', yanchor: 'bottom' },
-      { x: '22:00', y: 1, yref: 'paper', text: '🌇 Tarde', showarrow: false, font: { size: 9, color: '#94a3b8' }, xanchor: 'center', yanchor: 'bottom' }
+      { x: pos('03:00'), y: 1, yref: 'paper', text: '🌙 Noche', showarrow: false, font: { size: 9, color: '#94a3b8' }, xanchor: 'center', yanchor: 'bottom' },
+      { x: pos('12:00'), y: 1, yref: 'paper', text: '☀️ Día', showarrow: false, font: { size: 9, color: '#94a3b8' }, xanchor: 'center', yanchor: 'bottom' },
+      { x: pos('22:00'), y: 1, yref: 'paper', text: '🌇 Tarde', showarrow: false, font: { size: 9, color: '#94a3b8' }, xanchor: 'center', yanchor: 'bottom' }
     ],
-    xaxis: {
-      title: 'Hora del día',
-      categoryorder: 'array',
-      categoryarray: ALL_HOURS,
-      tickangle: 25,
-      tickfont: { size: 9 },
-      gridcolor: '#f1f5f9',
-      showline: true,
-      linecolor: '#e2e8f0'
-    },
+    xaxis,
     yaxis: {
       title: 'Nivel de Ruido, dBA',
       range: CHART_DEFAULTS.yAxisRange,
@@ -219,6 +239,7 @@ export function createScatterTrace(x, y, name, color, options = {}) {
       color,
       symbol: options.symbol || 'circle'
     },
+    customdata: options.customdata,
     hovertemplate: options.hovertemplate || `<b>${name}</b>: %{y:.1f} dBA<extra></extra>`
   };
 }

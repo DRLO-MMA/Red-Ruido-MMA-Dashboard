@@ -59,3 +59,6 @@ export const CHART_DEFAULTS = {
 export const ALL_HOURS = Array.from({ length: 24 }, (_, i) =>
   String(i).padStart(2, '0') + ':00'
 );
+
+// Hours for region hourly chart, night-first order (23:00 start, wraps to 23:00)
+export const NIGHT_FIRST_HOURS = ['23:00', ...ALL_HOURS, '00:00'];

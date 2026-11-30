@@ -3,7 +3,7 @@
  * Renders line charts for hourly noise profiles (station or region view).
  */
 
-import { ALL_HOURS } from '../config.js';
+import { ALL_HOURS, NIGHT_FIRST_HOURS } from '../config.js';
 import { state } from '../state.js';
 import { buildHourlyLayout, createScatterTrace, getYearColor, getColor } from './layouts.js';
 import { showPlaceholder } from '../utils/dom.js';
@@ -106,26 +106,29 @@ export function renderRegionHourly(regionName) {
   const lastYear = years[years.length - 1];
   console.log('[HOURLY] Using last year:', lastYear);
 
+  // 24 data hours (23:00..22:00); the trailing 23:00 is an axis-only boundary tick
+  const regionHours = NIGHT_FIRST_HOURS.slice(0, -1);
+
   const traces = regionStations.map((st, idx) => {
     const stationData = state.hourlyData.filter(d => d.Estacion === st && Number(d.Anio) === lastYear);
-    const yValues = ALL_HOURS.map(hour => {
+    const yValues = regionHours.map(hour => {
       const found = stationData.find(d => d.Hora === hour);
       return found ? parseFloat(found.Ruido_dB) : null;
     });
     const color = getColor(idx);
     console.log(`[HOURLY] Station ${st}: ${yValues.filter(v => v !== null).length}/24 hours with data`);
     return createScatterTrace(
-      ALL_HOURS,
+      regionHours.map((_, i) => i + 0.5),
       yValues,
       st,
       color,
-      { shape: 'line', hovertemplate: `<b>${st}</b> %{y:.1f} dBA<extra></extra>` }
+      { shape: 'line', customdata: regionHours, hovertemplate: `<b>${st}</b> %{customdata}<br>%{y:.1f} dBA<extra></extra>` }
     );
   });
 
   console.log('[HOURLY] Calling Plotly.newPlot with', traces.length, 'traces');
   requestAnimationFrame(() => {
-    Plotly.newPlot(HOURLY_CONTAINER, traces, buildHourlyLayout(), { responsive: true, displayModeBar: false });
+    Plotly.newPlot(HOURLY_CONTAINER, traces, buildHourlyLayout(NIGHT_FIRST_HOURS, true), { responsive: true, displayModeBar: false });
     console.log('[HOURLY] Plotly.newPlot completed');
   });
 }
