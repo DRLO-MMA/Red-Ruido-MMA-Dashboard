@@ -9,6 +9,12 @@ export const HOURLY_URL = 'DATA/perfiles_horarios.csv';
 export const REALTIME_URL_PREFIX = 'https://dataruido-realtime.ppriede.workers.dev/';
 export const REALTIME_URL_SUFFIX = '';
 
+// Realtime tab visibility.
+// Hidden while the data server does not return valid data (upstream answers "nf").
+// The realtime code path (charts/realtimeChart.js, tabs.js handlers) stays intact:
+// flip to true to show the tab again.
+export const REALTIME_TAB_ENABLED = false;
+
 // Color palettes for charts
 export const COLORS = [
   '#6b8fd8', '#a78bd4', '#e8a040', '#d4c240', '#e84080',

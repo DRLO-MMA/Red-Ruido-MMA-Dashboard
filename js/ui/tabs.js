@@ -3,7 +3,7 @@
  * Handles tab switching for: Nivel de Ruido, Perfil Horario, Tiempo Real
  */
 
-import { CSS_CLASSES } from '../config.js';
+import { REALTIME_TAB_ENABLED } from '../config.js';
 import { state } from '../state.js';
 import { updateTabButtons, switchTabContent } from '../utils/dom.js';
 
@@ -145,15 +145,17 @@ function showPlaceholderHorario() {
 
 /**
  * Show/hide the Tiempo Real tab button
+ * The tab stays hidden while REALTIME_TAB_ENABLED is false (data server not serving data).
  * @param {boolean} show - true to show, false to hide
  */
 export function setTiempoRealTabVisibility(show) {
   const btn = document.querySelector('.tab-btn[data-tab="tiempo-real"]');
   if (btn) {
-    btn.style.display = show ? 'inline-block' : 'none';
+    const visible = REALTIME_TAB_ENABLED && show;
+    btn.style.display = visible ? 'inline-block' : 'none';
 
     // If hiding and currently on tiempo-real tab, switch to ruido
-    if (!show && btn.classList.contains('text-white')) {
+    if (!visible && btn.classList.contains('text-white')) {
       switchTab('ruido');
     }
   }
